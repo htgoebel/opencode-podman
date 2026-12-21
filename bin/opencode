@@ -7,7 +7,7 @@ IMAGE="ghcr.io/$REPO_NAME/opencode:latest"
 NAME="opencode-$(uuidgen -r | cut -d- -f1)"
 INIT_SCRIPT=""
 APK_PACKAGES=""
-PODMAN_ARGS=""
+PODMAN_ARGS=()
 NETWORK=""
 
 # Process arguments
@@ -57,7 +57,7 @@ while [[ $# -gt 0 ]]; do
 		shift 2
 		;;
 	--podman-arg)
-		PODMAN_ARGS="$PODMAN_ARGS $2"
+		PODMAN_ARGS+=( "$2" )
 		shift 2
 		;;
 	--version)
@@ -65,7 +65,7 @@ while [[ $# -gt 0 ]]; do
 			--rm \
 			--user opencode \
 			--userns=keep-id:uid=1000,gid=1000 \
-			$PODMAN_ARGS \
+			"${PODMAN_ARGS[@]}" \
 			"$IMAGE" --version
 		exit 0
 		;;
@@ -102,21 +102,30 @@ if [ ! -f "${HOME}/.config/opencode/opencode.json" ]; then
 	EOT
 fi
 
-podman run \
-	-v "${HOME}/.config/opencode:/home/opencode/.config/opencode" \
-	-v "${HOME}/.local/share/opencode:/home/opencode/.local/share/opencode" \
-	-v "${HOME}/.local/state/opencode:/home/opencode/.local/state/opencode" \
-	-v "${PWD}:${PWD}" \
-	-w "$PWD" \
-	--rm \
-	--name "$NAME" \
-	-ti \
-	--detach \
-	--user opencode \
-	--userns=keep-id:uid=1000,gid=1000 \
-	$NETWORK_ARG \
-	$PODMAN_ARGS \
-	"$IMAGE" "$@"
+PODMAN_ARGS=(
+	run
+	-w "$PWD"
+	--rm
+	--name "$NAME"
+	-ti
+	--detach
+	--user opencode
+	--userns=keep-id:uid=1000,gid=1000
+	"${PODMAN_ARGS[@]}"
+)
+
+VOLUMES=(
+	"${HOME}/.config/opencode:/home/opencode/.config/opencode"
+	"${HOME}/.local/share/opencode:/home/opencode/.local/share/opencode"
+	"${HOME}/.local/state/opencode:/home/opencode/.local/state/opencode"
+	"${PWD}:${PWD}"
+)
+
+for volume in "${VOLUMES[@]}"; do
+	PODMAN_ARGS+=( -v "$volume" )
+done
+
+podman "${PODMAN_ARGS[@]}" $NETWORK_ARG "$IMAGE" "$@"
 
 if [ -n "$APK_PACKAGES" ]; then
 	APK_PACKAGES=$(echo $APK_PACKAGES | tr -s ', ' ' ')
