@@ -19,6 +19,7 @@ XDG_STATE_HOME="${XDG_STATE_HOME:-${HOME}/.local/state}"
 guest_config_home="/home/opencode/.config"
 guest_data_home="/home/opencode/.local/share"
 guest_state_home="/home/opencode/.local/state"
+guest_pwd="/workspace/$(basename "$PWD")"
 
 # Process arguments
 while [[ $# -gt 0 ]]; do
@@ -114,7 +115,7 @@ fi
 
 PODMAN_ARGS=(
 	run
-	-w "$PWD"
+	-w "$guest_pwd"
 	--rm
 	--name "$NAME"
 	-ti
@@ -128,7 +129,7 @@ VOLUMES=(
 	"${XDG_CONFIG_HOME}/opencode:${guest_config_home}/opencode"
 	"${XDG_DATA_HOME}/opencode:${guest_data_home}/opencode"
 	"${XDG_STATE_HOME}/opencode:${guest_state_home}/opencode"
-	"${PWD}:${PWD}"
+	"${PWD}:${guest_pwd}"
 )
 
 for volume in "${VOLUMES[@]}"; do
