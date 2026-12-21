@@ -58,9 +58,9 @@ cannot update itself:
 	* The binary lives at `/usr/local/bin/opencode`, owned by root, so the
 	  container user could not overwrite it anyway.
 
-To upgrade opencode: edit `OPENCODE_VERSION` and the two `OPENCODE_SHA256_*`
-values in `devops/build-image.sh` (download the new tarballs and run
-`sha256sum` on them), then rebuild.
+To upgrade opencode, run `devops/upgrade-opencode.sh VERSION` — it downloads
+the release tarballs, updates the pinned version and sha256 values in
+`devops/build-image.sh`, and rebuilds the image.
 
 To rebuild the image on GitHub, push to `main`. In case the workflow does not
 run automatically, start the **Build and Push Image** workflow manually from
