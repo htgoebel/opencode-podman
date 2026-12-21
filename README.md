@@ -62,6 +62,12 @@ To upgrade opencode: edit `OPENCODE_VERSION` and the two `OPENCODE_SHA256_*`
 values in `devops/build-image.sh` (download the new tarballs and run
 `sha256sum` on them), then rebuild.
 
+To rebuild the image on GitHub, push to `main`. In case the workflow does not
+run automatically, start the **Build and Push Image** workflow manually from
+the *Actions* tab (*Run workflow*). It builds the image, runs
+`tests/test-image.sh`, and pushes it to GitHub Container Registry (see
+`.github/workflows/build-and-push.yml`).
+
 Customizing the runtime
 ----
 
