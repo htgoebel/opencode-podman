@@ -13,32 +13,30 @@ REPO_NAME=""
 
 usage() {
 	cat <<-EOT
-		Usage: $(basename "$0") --repo-name OWNER/REPO [OPTIONS]
+		Usage: $(basename "$0") OWNER/REPO
 
 		Build image to run opencode in a Podman container
 
+		Arguments:
+		  OWNER/REPO  Repository name for image annotations (required)
+
 		Options:
-		  --repo-name OWNER/REPO  Repository name for image annotations (required)
-		  --help                  Display this help message
+		  --help      Display this help message
 	EOT
 }
 
-# Process arguments
-while [ "$#" -gt 0 ]; do
-	case "$1" in
-	--help)
-		usage
-		exit 0
-		;;
-	--repo-name)
-		REPO_NAME="$2"
-		shift 2
-		;;
-	*)
-		break
-		;;
-	esac
-done
+case "${1:-}" in
+--help | -h)
+	usage
+	exit 0
+	;;
+esac
+
+# Positional argument: repository name
+if [ $# -gt 0 ]; then
+	REPO_NAME="$1"
+	shift
+fi
 
 if ! command -v buildah >/dev/null 2>&1; then
 	echo "Error: buildah not found. Install buildah first." >&2
@@ -47,6 +45,13 @@ fi
 
 if [ -z "$REPO_NAME" ]; then
 	echo "Error: REPO_NAME is required." >&2
+	usage >&2
+	exit 1
+fi
+
+# Remaining arguments are unused; reject them.
+if [ $# -gt 0 ]; then
+	echo "Error: unexpected argument: $1" >&2
 	usage >&2
 	exit 1
 fi

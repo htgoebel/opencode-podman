@@ -54,4 +54,5 @@ sed -i \
 grep -E '^OPENCODE_(VERSION|SHA256_)' "$BUILD_SCRIPT"
 
 echo "Rebuilding image ..."
-"$BUILD_SCRIPT"
+REPO_NAME=$(git -C "$SCRIPT_DIR" remote get-url origin | sed -E 's|.*github.com[:/]||; s|\.git$||')
+"$BUILD_SCRIPT" "$REPO_NAME"
