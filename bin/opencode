@@ -1,9 +1,11 @@
 #!/bin/bash
 
-# GH Repo - Replace to run a fork
-REPO_NAME=ingby/opencode-podman
+# github.com repo - Replace to run a fork
+REPO_NAME=htgoebel/opencode-podman
+
 # Default image
 IMAGE="ghcr.io/$REPO_NAME/opencode:latest"
+
 NAME="opencode-$(uuidgen -r | cut -d- -f1)"
 INIT_SCRIPT=""
 APK_PACKAGES=""
