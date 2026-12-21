@@ -34,7 +34,7 @@ jobs:
         REPO_NAME=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
 
         # Run the build script
-        VERSION=$(./devops/build-image.sh --repo-name $REPO_NAME | tail -n2 | head -n1 | cut -d: -f2)
+        VERSION=$(./devops/build-image.sh --repo-name "$REPO_NAME" | tail -n2 | head -n1 | cut -d: -f2)
 
         # Tag the image for GHCR
         buildah tag opencode \

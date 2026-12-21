@@ -1,29 +1,33 @@
-#!/bin/sh
-set -eu
+#!/bin/bash
+set -euo pipefail
 
-# opencode release pin. To upgrade: bump the version, then update both
-# checksums from the new release assets (compute with sha256sum after
-# downloading from https://github.com/anomalyco/opencode/releases).
+# opencode release pin. To upgrade opencode, run devops/upgrade-opencode.sh
+# VERSION (or --latest); it downloads the tarballs, updates the values below,
+# and rebuilds the image.
 OPENCODE_VERSION="1.18.13"
 OPENCODE_SHA256_X86_64="93f1506f26ad8b6e867754d144bea43e6c707ec518bac227fdf959048d020d74"
 OPENCODE_SHA256_AARCH64="a5b90d6111d2d826fe14952c769d0d4bcf00db7810c0c92d9f4541d3768f03ef"
 
 IMAGE=opencode
-REPO_NAME="ingby/opencode-podman"
+REPO_NAME=""
+
+usage() {
+	cat <<-EOT
+		Usage: $(basename "$0") --repo-name OWNER/REPO [OPTIONS]
+
+		Build image to run opencode in a Podman container
+
+		Options:
+		  --repo-name OWNER/REPO  Repository name for image annotations (required)
+		  --help                  Display this help message
+	EOT
+}
 
 # Process arguments
 while [ "$#" -gt 0 ]; do
 	case "$1" in
 	--help)
-		cat <<-'EOT'
-			Usage: $0 [OPTIONS]
-
-			Build image to run opencode in a Podman container
-
-			Options:
-			  --repo-name REPO_NAME  Use the specified repo name instead of the default "REPO_NAME"
-			  --help                 Display this help message
-		EOT
+		usage
 		exit 0
 		;;
 	--repo-name)
@@ -35,6 +39,17 @@ while [ "$#" -gt 0 ]; do
 		;;
 	esac
 done
+
+if ! command -v buildah >/dev/null 2>&1; then
+	echo "Error: buildah not found. Install buildah first." >&2
+	exit 1
+fi
+
+if [ -z "$REPO_NAME" ]; then
+	echo "Error: REPO_NAME is required." >&2
+	usage >&2
+	exit 1
+fi
 
 case "$(uname -m)" in
 x86_64)
