@@ -87,7 +87,7 @@ EOT
 buildah run "$CONTAINER" sh <<EOT
 	set -eu
 	cd /tmp
-	curl --proto '=https' --tlsv1.2 -fsSLo "$OPENCODE_ASSET" \
+	curl -fsSL -o "$OPENCODE_ASSET" \
 		"https://github.com/anomalyco/opencode/releases/download/v${OPENCODE_VERSION}/${OPENCODE_ASSET}"
 	echo "$OPENCODE_SHA256  $OPENCODE_ASSET" | sha256sum -c -
 	tar -xzf "$OPENCODE_ASSET" -C /usr/local/bin opencode
