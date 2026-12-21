@@ -10,6 +10,16 @@ APK_PACKAGES=""
 PODMAN_ARGS=()
 NETWORK=""
 
+# Host-side XDG base directories (defaults used when unset)
+XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-${HOME}/.config}"
+XDG_DATA_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}"
+XDG_STATE_HOME="${XDG_STATE_HOME:-${HOME}/.local/state}"
+
+# Container-side (guest) base directories
+guest_config_home="/home/opencode/.config"
+guest_data_home="/home/opencode/.local/share"
+guest_state_home="/home/opencode/.local/state"
+
 # Process arguments
 while [[ $# -gt 0 ]]; do
 	case "$1" in
@@ -87,14 +97,14 @@ fi
 # opencode keeps auth/sessions, config, and state in XDG directories;
 # create them on the host so podman doesn't have to
 mkdir -p \
-	"${HOME}/.config/opencode" \
-	"${HOME}/.local/share/opencode" \
-	"${HOME}/.local/state/opencode"
+	"${XDG_CONFIG_HOME}/opencode" \
+	"${XDG_DATA_HOME}/opencode" \
+	"${XDG_STATE_HOME}/opencode"
 
 # Disable autoupdate in the host config unless one already exists (the
 # image also sets OPENCODE_DISABLE_AUTOUPDATE, which wins regardless)
-if [ ! -f "${HOME}/.config/opencode/opencode.json" ]; then
-	cat > "${HOME}/.config/opencode/opencode.json" <<-'EOT'
+if [ ! -f "${XDG_CONFIG_HOME}/opencode/opencode.json" ]; then
+	cat > "${XDG_CONFIG_HOME}/opencode/opencode.json" <<-'EOT'
 		{
 		  "$schema": "https://opencode.ai/config.json",
 		  "autoupdate": false
@@ -115,9 +125,9 @@ PODMAN_ARGS=(
 )
 
 VOLUMES=(
-	"${HOME}/.config/opencode:/home/opencode/.config/opencode"
-	"${HOME}/.local/share/opencode:/home/opencode/.local/share/opencode"
-	"${HOME}/.local/state/opencode:/home/opencode/.local/state/opencode"
+	"${XDG_CONFIG_HOME}/opencode:${guest_config_home}/opencode"
+	"${XDG_DATA_HOME}/opencode:${guest_data_home}/opencode"
+	"${XDG_STATE_HOME}/opencode:${guest_state_home}/opencode"
 	"${PWD}:${PWD}"
 )
 
