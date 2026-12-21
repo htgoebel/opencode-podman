@@ -1,15 +1,26 @@
 #!/bin/sh
-# Upgrade opencode: download the release tarballs for the given version,
-# compute their sha256 checksums, update the pinned values in
-# devops/build-image.sh, and rebuild the image.
+# Upgrade opencode: download the release tarballs for the given version
+# (or the latest release with --latest), compute their sha256 checksums,
+# update the pinned values in devops/build-image.sh, and rebuild the image.
 set -eu
 
-if [ $# -ne 1 ]; then
-	echo "Usage: $0 VERSION" >&2
+usage() {
+	echo "Usage: $0 VERSION | --latest" >&2
 	echo "Example: $0 1.18.14" >&2
+	echo "         $0 --latest" >&2
 	exit 1
+}
+
+[ $# -eq 1 ] || usage
+
+if [ "$1" = "--latest" ]; then
+	echo "Resolving latest release ..."
+	VERSION=$(curl -fsSLI -o /dev/null -w '%{url_effective}' \
+		"https://github.com/anomalyco/opencode/releases/latest" | sed 's|.*/tag/v||')
+	[ -n "$VERSION" ] || { echo "Could not resolve latest version" >&2; exit 1; }
+else
+	VERSION="$1"
 fi
-VERSION="$1"
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 BUILD_SCRIPT="$SCRIPT_DIR/build-image.sh"
