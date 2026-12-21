@@ -1,15 +1,15 @@
 #!/bin/bash
-# Upgrade opencode: download the release tarballs for the given version
-# (or the latest release with --latest), compute their sha256 checksums,
-# update the pinned values in devops/build-image.sh, and rebuild the image.
+# Upgrade opencode: fetch the release tarballs' sha256 checksums from the
+# GitHub API (falling back to downloading them), update the pinned values
+# in devops/build-image.sh, and rebuild the image.
 set -euo pipefail
 
 usage() {
 	cat <<-EOT
 		Usage: $(basename "$0") VERSION | --latest
 
-		Upgrade opencode: download release tarballs, update the pinned
-		version and sha256 values in devops/build-image.sh, and rebuild.
+		Upgrade opencode: fetch release sha256 checksums from the GitHub
+		API, update the pinned values in devops/build-image.sh, and rebuild.
 
 		Arguments:
 		  VERSION     Version to upgrade to, e.g. 1.18.14
@@ -32,36 +32,56 @@ if [ $# -ne 1 ]; then
 	exit 1
 fi
 
+REPO="anomalyco/opencode"
 if [ "$1" = "--latest" ]; then
-	echo "Resolving latest release ..."
-	VERSION=$(curl -fsSLI -o /dev/null -w '%{url_effective}' \
-		"https://github.com/anomalyco/opencode/releases/latest" | sed 's|.*/tag/v||')
-	[ -n "$VERSION" ] || { echo "Could not resolve latest version" >&2; exit 1; }
+	API="https://api.github.com/repos/$REPO/releases/latest"
 else
 	VERSION="$1"
+	API="https://api.github.com/repos/$REPO/releases/tags/v$VERSION"
+fi
+
+echo "Fetching release metadata ..."
+JSON=$(curl -fsSL "$API")
+
+if [ "$1" = "--latest" ]; then
+	VERSION=$(printf '%s' "$JSON" | grep -oP '"tag_name":"v\K[^"]+')
+	echo "Latest version: $VERSION"
+fi
+[ -n "$VERSION" ] || { echo "Could not determine version" >&2; exit 1; }
+
+XASSET="opencode-linux-x64-musl.tar.gz"
+AASSET="opencode-linux-arm64-musl.tar.gz"
+
+get_digest() {
+	printf '%s' "$JSON" | grep -oP "\"name\":\"$1\".*?\"digest\":\"sha256:\K[a-f0-9]{64}" || true
+}
+
+XSHA=$(get_digest "$XASSET")
+ASHA=$(get_digest "$AASSET")
+
+if [ -n "$XSHA" ] && [ -n "$ASHA" ]; then
+	echo "Using sha256 digests from GitHub API (no download needed):"
+	echo "  $XASSET sha256: $XSHA"
+	echo "  $AASSET sha256: $ASHA"
+else
+	echo "No digests via API; downloading tarballs to compute sha256"
+	TMP=$(mktemp -d)
+	trap 'rm -rf "$TMP"' EXIT
+	BASE="https://github.com/$REPO/releases/download/v$VERSION"
+	echo "Downloading $XASSET"
+	curl -fsSL -o "$TMP/$XASSET" "$BASE/$XASSET"
+	XSHA=$(sha256sum "$TMP/$XASSET" | cut -d' ' -f1)
+	echo "  sha256: $XSHA"
+	echo "Downloading $AASSET"
+	curl -fsSL -o "$TMP/$AASSET" "$BASE/$AASSET"
+	ASHA=$(sha256sum "$TMP/$AASSET" | cut -d' ' -f1)
+	echo "  sha256: $ASHA"
 fi
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 BUILD_SCRIPT="$SCRIPT_DIR/build-image.sh"
 
-XASSET="opencode-linux-x64-musl.tar.gz"
-AASSET="opencode-linux-arm64-musl.tar.gz"
-BASE="https://github.com/anomalyco/opencode/releases/download/v$VERSION"
-
 echo "Upgrading opencode to version $VERSION"
-
-TMP=$(mktemp -d)
-trap 'rm -rf "$TMP"' EXIT
-
-echo "Downloading $XASSET"
-curl -fsSL -o "$TMP/$XASSET" "$BASE/$XASSET"
-XSHA=$(sha256sum "$TMP/$XASSET" | cut -d' ' -f1)
-echo "  sha256: $XSHA"
-
-echo "Downloading $AASSET"
-curl -fsSL -o "$TMP/$AASSET" "$BASE/$AASSET"
-ASHA=$(sha256sum "$TMP/$AASSET" | cut -d' ' -f1)
-echo "  sha256: $ASHA"
 
 echo "Updating $BUILD_SCRIPT"
 sed -i \
