@@ -148,3 +148,7 @@ if [ -n "$INIT_SCRIPT" ]; then
 fi
 
 exec podman container attach "$NAME"
+
+# Local Variables:
+# tab-width: 4
+# End:
