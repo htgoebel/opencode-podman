@@ -23,25 +23,32 @@ guest_data_home="/home/opencode/.local/share"
 guest_state_home="/home/opencode/.local/state"
 guest_pwd="/workspace/$(basename "$PWD")"
 
+usage() {
+	cat <<-EOT
+		Usage: $(basename "$0") [OPTIONS] [ARGS...]
+
+		Run opencode in a Podman container
+
+		Options:
+		  --local              Use local image 'opencode:latest' instead of remote
+		  --init-script FILE   Execute initialization script
+		  --apk-packages LIST  Install additional Alpine packages (comma or space separated)
+		  --network NAME       Join a dedicated podman network (created if missing) so
+		                       opencode can reach other containers on it by name via DNS
+		  --podman-arg ARG     Pass additional argument to podman
+		  --self-update        Update this script from the repository
+		  --version            Show the opencode version in the image and exit
+		  --help               Display this help message and exit
+
+		Arguments after the options are passed to opencode in the container.
+	EOT
+}
+
 # Process arguments
 while [[ $# -gt 0 ]]; do
 	case "$1" in
 	--help)
-		cat <<-'EOT'
-			Usage: opencode-podman [OPTIONS]
-
-			Run opencode in a Podman container
-
-			Options:
-			  --local              Use local image 'opencode:latest' instead of remote
-			  --init-script FILE   Execute initialization script
-			  --apk-packages LIST  Install additional Alpine packages (comma or space separated)
-			  --network NAME       Join a dedicated podman network (created if missing) so
-			                       opencode can reach other containers on it by name via DNS
-			  --podman-arg ARG     Pass additional argument to podman
-			  --version            Show the opencode version in the image
-			  --help               Display this help message
-		EOT
+		usage
 		exit 0
 		;;
 	--self-update)
