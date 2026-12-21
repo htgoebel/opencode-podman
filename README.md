@@ -10,19 +10,19 @@ adapted for opencode.
 Installation
 ----
 
-First, download and install podman. Then install the script with curl. Set
-`REPO` to match your fork (e.g. `?????/opencode-podman`):
+First, download and install podman. Then install the script with curl into
+`~/.local/bin`:
 
 ```sh
+# Replace with your repo name
 REPO=ingby/opencode-podman
-curl --proto '=https' --tlsv1.2 -sSf \
-  "https://raw.githubusercontent.com/$REPO/refs/heads/main/bin/opencode" |
-  sed "s|^REPO_NAME=.*|REPO_NAME=$REPO|" |
-  sudo tee /usr/local/bin/opencode-podman > /dev/null
-sudo chmod a+x /usr/local/bin/opencode-podman
+mkdir -p ~/.local/bin
+curl -fsSL "https://raw.githubusercontent.com/$REPO/refs/heads/main/bin/opencode" |
+  sed "s|^REPO_NAME=.*|REPO_NAME=$REPO|" > ~/.local/bin/opencode-podman
+chmod +x ~/.local/bin/opencode-podman
 ```
 
-Now you can just run `opencode-podman`.
+Make sure `~/.local/bin` is in your `PATH`, then you can just run `opencode-podman`.
 
 Benefits
 ----
