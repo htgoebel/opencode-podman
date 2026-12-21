@@ -25,7 +25,7 @@ guest_pwd="/workspace/$(basename "$PWD")"
 
 usage() {
 	cat <<-EOT
-		Usage: $(basename "$0") [OPTIONS] [ARGS...]
+		Usage: $(basename "${BASH_SOURCE[0]}") [OPTIONS] [ARGS...]
 
 		Run opencode in a Podman container
 
