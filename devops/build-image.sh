@@ -21,7 +21,7 @@ usage() {
 		  OWNER/REPO  Repository name for image annotations (required)
 
 		Options:
-		  --help      Display this help message
+		  -h, --help  Display this help message
 	EOT
 }
 

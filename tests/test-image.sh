@@ -1,6 +1,27 @@
 #!/bin/bash
 set -euo pipefail
 
+usage() {
+	cat <<-EOT
+		Usage: $(basename "$0") [IMAGE_TAG]
+
+		Run tests against the opencode podman image.
+
+		Arguments:
+		  IMAGE_TAG  Image tag to test (default: latest)
+
+		Options:
+		  -h, --help  Display this help message and exit
+	EOT
+}
+
+case "${1:-}" in
+--help | -h)
+	usage
+	exit 0
+	;;
+esac
+
 IMAGE="localhost/opencode:${1:-latest}"
 PASS=0
 FAIL=0

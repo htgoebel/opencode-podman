@@ -1,17 +1,36 @@
-#!/bin/sh
+#!/bin/bash
 # Upgrade opencode: download the release tarballs for the given version
 # (or the latest release with --latest), compute their sha256 checksums,
 # update the pinned values in devops/build-image.sh, and rebuild the image.
-set -eu
+set -euo pipefail
 
 usage() {
-	echo "Usage: $0 VERSION | --latest" >&2
-	echo "Example: $0 1.18.14" >&2
-	echo "         $0 --latest" >&2
-	exit 1
+	cat <<-EOT
+		Usage: $(basename "$0") VERSION | --latest
+
+		Upgrade opencode: download release tarballs, update the pinned
+		version and sha256 values in devops/build-image.sh, and rebuild.
+
+		Arguments:
+		  VERSION     Version to upgrade to, e.g. 1.18.14
+
+		Options:
+		  --latest    Upgrade to the latest release
+		  -h, --help  Display this help message and exit
+	EOT
 }
 
-[ $# -eq 1 ] || usage
+case "${1:-}" in
+--help | -h)
+	usage
+	exit 0
+	;;
+esac
+
+if [ $# -ne 1 ]; then
+	usage >&2
+	exit 1
+fi
 
 if [ "$1" = "--latest" ]; then
 	echo "Resolving latest release ..."

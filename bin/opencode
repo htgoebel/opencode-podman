@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # github.com repo - Replace to run a fork
 REPO_NAME=htgoebel/opencode-podman
@@ -38,7 +39,7 @@ usage() {
 		  --podman-arg ARG     Pass additional argument to podman
 		  --self-update        Update this script from the repository
 		  --version            Show the opencode version in the image and exit
-		  --help               Display this help message and exit
+		  -h, --help           Display this help message and exit
 
 		Arguments after the options are passed to opencode in the container.
 	EOT
@@ -47,7 +48,7 @@ usage() {
 # Process arguments
 while [[ $# -gt 0 ]]; do
 	case "$1" in
-	--help)
+	--help | -h)
 		usage
 		exit 0
 		;;
