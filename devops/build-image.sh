@@ -4,9 +4,9 @@ set -euo pipefail
 # opencode release pin. To upgrade opencode, run devops/upgrade-opencode.sh
 # VERSION (or --latest); it downloads the tarballs, updates the values below,
 # and rebuilds the image.
-OPENCODE_VERSION="1.18.13"
-OPENCODE_SHA256_X86_64="93f1506f26ad8b6e867754d144bea43e6c707ec518bac227fdf959048d020d74"
-OPENCODE_SHA256_AARCH64="a5b90d6111d2d826fe14952c769d0d4bcf00db7810c0c92d9f4541d3768f03ef"
+OPENCODE_VERSION="2.6.6"
+OPENCODE_SHA256_X86_64="117d1541f8474e1d0f3d1eac39e021d2797edd445f57a27ced0489a1dcab5ac3"
+OPENCODE_SHA256_AARCH64="adeb76353e16f91794f16ee5c3c7caf547d3af40d598fe6e85a7b4256a9f9ee4"
 
 IMAGE=opencode
 REPO_NAME=""
