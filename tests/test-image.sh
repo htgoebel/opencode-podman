@@ -22,7 +22,7 @@ case "${1:-}" in
 	;;
 esac
 
-IMAGE="localhost/opencode:${1:-latest}"
+IMAGE="opencode:${1:-latest}"
 PASS=0
 FAIL=0
 

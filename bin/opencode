@@ -62,7 +62,7 @@ while [[ $# -gt 0 ]]; do
 		exit 0
 		;;
 	--local)
-		IMAGE="localhost/opencode:latest"
+		IMAGE="opencode:latest"
 		shift
 		;;
 	--init-script)
