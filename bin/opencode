@@ -42,6 +42,7 @@ usage() {
 		  -h, --help           Display this help message and exit
 
 		Arguments after the options are passed to opencode in the container.
+		Use -- to separate them from wrapper options.
 	EOT
 }
 
@@ -90,6 +91,9 @@ while [[ $# -gt 0 ]]; do
 			"$IMAGE" --version
 		exit 0
 		;;
+	--)
+		shift
+		break;;
 	*)
 		break
 		;;

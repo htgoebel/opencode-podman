@@ -25,6 +25,9 @@ case "${1:-}" in
 	usage
 	exit 0
 	;;
+--)
+	shift
+	break;;
 esac
 
 if [ $# -ne 1 ]; then
