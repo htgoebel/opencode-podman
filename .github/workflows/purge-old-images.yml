@@ -1,0 +1,29 @@
+name: Purge Old Images
+
+on:
+  schedule:
+    - cron: "10 8 19 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: purge-old-images
+  cancel-in-progress: false
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Purge GHCR images older than 30 days
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./devops/purge-old-images.sh "$GITHUB_REPOSITORY" opencode

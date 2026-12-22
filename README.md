@@ -68,6 +68,15 @@ the *Actions* tab (*Run workflow*). It builds the image, runs
 `tests/test-image.sh`, and pushes it to GitHub Container Registry (see
 `.github/workflows/build-and-push.yml`).
 
+Image cleanup
+----
+
+The **Purge Old Images** workflow runs monthly at 00:00 UTC and can also be
+started manually. It deletes GHCR `opencode` package versions older than 30
+days while retaining the newest version and the version tagged `latest`.
+The workflow uses the repository's `GITHUB_TOKEN` with package write
+permission; no additional registry credentials are required.
+
 Customizing the runtime
 ----
 
