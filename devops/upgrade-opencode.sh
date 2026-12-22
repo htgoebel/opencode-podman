@@ -32,12 +32,12 @@ if [ $# -ne 1 ]; then
 	exit 1
 fi
 
-REPO="anomalyco/opencode"
+OPENCODE_REPO="anomalyco/opencode"
 if [ "$1" = "--latest" ]; then
-	API="https://api.github.com/repos/$REPO/releases/latest"
+	API="https://api.github.com/repos/$OPENCODE_REPO/releases/latest"
 else
 	VERSION="$1"
-	API="https://api.github.com/repos/$REPO/releases/tags/v$VERSION"
+	API="https://api.github.com/repos/$OPENCODE_REPO/releases/tags/v$VERSION"
 fi
 
 echo "Fetching release metadata ..."
@@ -67,7 +67,7 @@ else
 	echo "No digests via API; downloading tarballs to compute sha256"
 	TMP=$(mktemp -d)
 	trap 'rm -rf "$TMP"' EXIT
-	BASE="https://github.com/$REPO/releases/download/v$VERSION"
+	BASE="https://github.com/$OPENCODE_REPO/releases/download/v$VERSION"
 	echo "Downloading $XASSET"
 	curl -fsSL -o "$TMP/$XASSET" "$BASE/$XASSET"
 	XSHA=$(sha256sum "$TMP/$XASSET" | cut -d' ' -f1)
