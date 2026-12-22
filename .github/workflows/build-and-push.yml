@@ -13,6 +13,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+    env:
+      STORAGE_DRIVER: vfs
 
     steps:
     - name: Check out repository
@@ -27,8 +29,6 @@ jobs:
 
     - name: Build Image with buildah script
       id: build
-      env:
-        STORAGE_DRIVER: vfs
       run: |
         # Extract <owner>/<repository-name> in lower case
         REPO_NAME=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
