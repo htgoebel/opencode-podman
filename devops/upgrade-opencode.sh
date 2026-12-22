@@ -32,6 +32,11 @@ if [ $# -ne 1 ]; then
 	exit 1
 fi
 
+if ! command -v jq >/dev/null 2>&1; then
+	echo "Error: jq not found. Install jq first." >&2
+	exit 1
+fi
+
 OPENCODE_REPO="anomalyco/opencode"
 if [ "$1" = "--latest" ]; then
 	API="https://api.github.com/repos/$OPENCODE_REPO/releases/latest"
@@ -41,10 +46,13 @@ else
 fi
 
 echo "Fetching release metadata ..."
-JSON=$(curl -fsSL "$API")
+if ! JSON=$(curl -fsSL "$API"); then
+	echo "Error: failed to fetch release metadata from $API" >&2
+	exit 1
+fi
 
 if [ "$1" = "--latest" ]; then
-	VERSION=$(printf '%s' "$JSON" | grep -oP '"tag_name":"v\K[^"]+')
+	VERSION=$(printf '%s' "$JSON" | jq -r '.tag_name | sub("^v";"")')
 	echo "Latest version: $VERSION"
 fi
 [ -n "$VERSION" ] || { echo "Could not determine version" >&2; exit 1; }
@@ -53,7 +61,8 @@ XASSET="opencode-linux-x64-musl.tar.gz"
 AASSET="opencode-linux-arm64-musl.tar.gz"
 
 get_digest() {
-	printf '%s' "$JSON" | grep -oP "\"name\":\"$1\".*?\"digest\":\"sha256:\K[a-f0-9]{64}" || true
+	printf '%s' "$JSON" | jq -r --arg name "$1" \
+		'.assets[] | select(.name == $name) | .digest // empty | sub("^sha256:";"")'
 }
 
 XSHA=$(get_digest "$XASSET")
